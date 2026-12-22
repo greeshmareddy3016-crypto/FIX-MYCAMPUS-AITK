@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Fix My Campus — Firebase Storage Security Rules
 // NOTE: Deploy after enabling Firebase Storage in the Firebase Console.
-// Database ID matches firebase-applet-config.json firestoreDatabaseId.
+// Database ID matches the (default) Firestore database for fix-mycampus-aits.
 service firebase.storage {
   match /b/{bucket}/o {
     // Default deny catch-all
@@ -28,7 +28,7 @@ service firebase.storage {
     }
 
     function roleDoc() {
-      return firestore.get(/databases/ai-studio-2421e9fb-9996-4cb1-b7aa-55108bbc22d1/documents/userRoles/$(request.auth.uid));
+      return firestore.get(/databases/(default)/documents/userRoles/$(request.auth.uid));
     }
 
     function isBootstrappedOwnerAdmin() {
@@ -49,7 +49,7 @@ service firebase.storage {
     }
 
     function complaintDoc(complaintId) {
-      return firestore.get(/databases/ai-studio-2421e9fb-9996-4cb1-b7aa-55108bbc22d1/documents/complaints/$(complaintId));
+      return firestore.get(/databases/(default)/documents/complaints/$(complaintId));
     }
 
     function canReadComplaintFile(complaintId, uploaderUid) {

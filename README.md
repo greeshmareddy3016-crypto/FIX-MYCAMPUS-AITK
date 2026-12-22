@@ -10,7 +10,7 @@ A full-stack campus issue reporting and resolution management platform built for
 
 - **Frontend:** React 19, TypeScript, Tailwind CSS v4, React Router, Recharts, Lucide icons.
 - **Validation:** Zod schemas synchronized with Firestore security rule boundaries.
-- **Database & Auth:** Firebase Authentication + Cloud Firestore (named database `ai-studio-2421e9fb-9996-4cb1-b7aa-55108bbc22d1`, project `stone-racer-vc43l`).
+- **Database & Auth:** Firebase Authentication + Cloud Firestore (default database `(default)`, project `fix-mycampus-aits`).
 - **Evidence Storage:** Firebase Storage with `storage.rules` (must be enabled in Firebase Console before uploading files).
 - **Optional Server Runtime:** `server.ts` (Express + Vite middleware) providing optional server-side Gemini AI suggestions (`gemini-helium` via `@google/genai` Interactions API) when `GEMINI_API_KEY` is configured. Core workflows operate fully without AI.
 
@@ -30,7 +30,7 @@ Public signups never become administrators automatically. To grant additional ad
 
 1. Sign in once with the target Google or Email/Password account.
 2. Copy its Firebase Authentication **UID** from **Profile & Role** (or Firebase Console → Authentication).
-3. Open Firebase Console → project `stone-racer-vc43l` → Firestore Database `ai-studio-2421e9fb-9996-4cb1-b7aa-55108bbc22d1`.
+3. Open Firebase Console → project `fix-mycampus-aits` → Firestore Database `(default)`.
 4. Create collection `userRoles` and add a document whose ID is that exact UID with fields:
    - `role`: `"admin"` (string)
    - `approved`: `true` (boolean)
@@ -41,9 +41,9 @@ Public signups never become administrators automatically. To grant additional ad
 
 ## Manual Owner Setup Still Required
 
-1. **Enable Email/Password Auth provider** (if desired) in Firebase Console → Authentication → Sign-in method. Google sign-in is configured automatically by the AI Studio Firebase provisioning step.
-2. **Enable Firebase Storage** in Firebase Console if not already active, then deploy `storage.rules`.
-3. **Deploy Firestore indexes** from `firestore.indexes.json` (`firebase deploy --only firestore:indexes`) so the live Admin Portal feed query (`visibility == 'operational'`, ordered by `createdAt desc`) runs smoothly.
+1. **Enable Auth providers & Authorized domains** in Firebase Console → Authentication (enable Google Sign-In and optionally Email/Password; add your dev/shared/production hostnames under Authorized domains).
+2. **Create Firestore Database `(default)`** and deploy `firestore.rules` and `firestore.indexes.json`.
+3. **Enable Firebase Storage** in Firebase Console if not already active, then deploy `storage.rules`.
 4. **Confirm campus photo permissions** with AITS Kadapa administration (see `public/images/aits-kadapa/ATTRIBUTION.md`).
 5. **Optional Gemini AI secret:** Add `GEMINI_API_KEY` in AI Studio **Settings → Secrets** to enable optional category/rewrite/trend suggestions for non-sensitive operational reports.
 

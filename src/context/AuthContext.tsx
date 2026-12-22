@@ -83,13 +83,15 @@ function mapAuthError(err: unknown): string {
     case 'auth/too-many-requests':
       return 'Too many attempts. Wait a few minutes before trying again.';
     case 'auth/operation-not-allowed':
-      return 'Email/Password sign-in is not yet enabled in Firebase Console. Use Google sign-in or enable Email/Password under Authentication → Sign-in method.';
+      return 'This sign-in provider is not yet enabled in Firebase Console. Open Authentication → Sign-in method and enable it.';
     case 'auth/popup-closed-by-user':
       return 'Sign-in window was closed before completing.';
     case 'auth/popup-blocked':
       return 'Popup was blocked by the browser. Allow popups for this site and try again.';
+    case 'auth/configuration-not-found':
+      return 'Firebase Authentication is not yet enabled for project fix-mycampus-aits. Open Firebase Console → Authentication → Get started and enable Google Sign-In.';
     case 'auth/unauthorized-domain':
-      return 'This domain is not yet authorized in Firebase Authentication settings.';
+      return `Add "${typeof window !== 'undefined' ? window.location.hostname : 'this domain'}" to Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/network-request-failed':
       return 'Network error during authentication. Check your connection and retry.';
     default:

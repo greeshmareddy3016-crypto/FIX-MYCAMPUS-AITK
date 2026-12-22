@@ -2,7 +2,7 @@
 
 Fix My Campus intentionally omits any hardcoded admin seed script, static password, or embedded service-account JSON.
 
-To grant the first administrator role safely on project `stone-racer-vc43l` / database `ai-studio-2421e9fb-9996-4cb1-b7aa-55108bbc22d1`:
+To grant the first administrator role safely on project `fix-mycampus-aits` / database `(default)`:
 
 1. Create and sign in with your real account via Firebase Authentication.
 2. Copy the account's UID from `/profile` or Firebase Console → Authentication.

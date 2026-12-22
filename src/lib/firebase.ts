@@ -1,17 +1,40 @@
+import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
-import firebaseConfig from '@/firebase-applet-config.json';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyBcUCgo_dq1XjdhBvtDp2iuVFb5dG9-DSA',
+  authDomain: 'fix-mycampus-aits.firebaseapp.com',
+  projectId: 'fix-mycampus-aits',
+  storageBucket: 'fix-mycampus-aits.firebasestorage.app',
+  messagingSenderId: '734927308227',
+  appId: '1:734927308227:web:ffb5ca4a20e26dfcea6976',
+  measurementId: 'G-K3R62JHDNX',
+};
 
 export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = initializeFirestore(app, {
+  experimentalAutoDetectLongPolling: true,
+});
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 
+export let analytics: Analytics | null = null;
+if (typeof window !== 'undefined') {
+  void isSupported()
+    .then((supported) => {
+      if (supported) analytics = getAnalytics(app);
+    })
+    .catch(() => {
+      // Analytics may be blocked in restricted browser contexts.
+    });
+}
+
 export const FIREBASE_META = {
   projectId: firebaseConfig.projectId,
-  firestoreDatabaseId: firebaseConfig.firestoreDatabaseId,
+  firestoreDatabaseId: '(default)',
   storageBucket: firebaseConfig.storageBucket,
 } as const;
 
@@ -72,11 +95,20 @@ export function getUserFriendlyErrorMessage(error: unknown): string {
   if (raw.includes('permission-denied') || raw.includes('Missing or insufficient permissions')) {
     return 'You do not have permission to perform this action.';
   }
+  if (raw.includes('Permission denied on the service') || raw.includes('firestore.googleapis.com')) {
+    return 'Cloud Firestore is not yet enabled for project fix-mycampus-aits. Create the (default) Firestore database in Firebase Console and deploy firestore.rules.';
+  }
+  if (raw.includes('does not exist for project') || raw.includes('NOT_FOUND')) {
+    return 'The (default) Firestore database has not been created yet for project fix-mycampus-aits. Open Firebase Console → Firestore Database → Create database.';
+  }
+  if (raw.includes('CONFIGURATION_NOT_FOUND') || raw.includes('auth/configuration-not-found')) {
+    return 'Firebase Authentication is not yet enabled for project fix-mycampus-aits. Open Authentication → Get Started in Firebase Console and enable Google Sign-In.';
+  }
   if (raw.includes('Quota exceeded')) {
     return 'Database daily quota has been reached. Quota resets daily at midnight Pacific.';
   }
   if (raw.includes('the client is offline') || raw.includes('network-request-failed')) {
-    return 'Network connection unavailable. Check your internet connection and try again.';
+    return 'Unable to reach Cloud Firestore. Verify that the (default) Firestore database is created and enabled in Firebase Console for fix-mycampus-aits, then refresh.';
   }
   if (raw.includes('failed-precondition') || raw.includes('requires an index')) {
     return 'A Firestore composite index is required for this live query. Deploy firestore.indexes.json in Firebase Console and try again.';
@@ -110,8 +142,11 @@ export async function testConnection(): Promise<boolean> {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes('the client is offline')) {
+      console.warn(
+        `Cloud Firestore is not reachable for project "${firebaseConfig.projectId}". Create/enable the (default) Firestore database and publish firestore.rules in Firebase Console.`,
+      );
       return false;
     }
     // Permission denied on the non-existent test/connection probe doc still confirms online connectivity.
